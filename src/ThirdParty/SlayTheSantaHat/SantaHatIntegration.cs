@@ -18,11 +18,11 @@ internal sealed class SantaHatIntegration : ModIntegration
         harmony.CreateClassProcessor(typeof(SantaHatPatches)).Patch();
     }
 
-    internal override bool LegacyMaster()
+    internal override bool? LegacyMaster()
     {
         try
         {
-            if (new ConfigStorage(ModEntry.Id).ReadText("holidays.json") is { } text)
+            if (ConfigStorage.ReadLegacy(ModEntry.Id, "holidays.json") is { } text)
             {
                 using var doc = JsonDocument.Parse(text);
                 var root = doc.RootElement;
@@ -35,6 +35,6 @@ internal sealed class SantaHatIntegration : ModIntegration
             GD.PushWarning($"[KaguyaLib] holidays.json: {ex.Message}");
         }
 
-        return Master.Default;
+        return null;
     }
 }

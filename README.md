@@ -11,7 +11,7 @@
 | Beta 0.115.0 | `dotnet build STS2-KaguyaLib.csproj -c ExportRelease` | `dist/STS2-KaguyaLib/` |
 | Public 0.111.1 | `dotnet build STS2-KaguyaLib.csproj -c ExportRelease -p:GameBranch=Public` | `dist/public/STS2-KaguyaLib/` |
 
-切换分支时保留 NuGet 还原步骤，确保使用相应版本的游戏接口。Public 使用兼容存储，沿用 Beta 的账号目录和设置文件格式。
+切换分支时保留 NuGet 还原步骤，确保使用相应版本的游戏接口。Public 与 Beta 读取同一份本地配置。
 
 ## 最小示例
 
@@ -29,7 +29,7 @@
 
 把 `modId` 改成游戏清单中的 `id`，大小写也要相同。只有前三个字段必填。将本仓库 `tools/kaguya_export` 复制到子模组工程的 `addons/kaguya_export` 并在项目设置中启用 Kaguya Data Export。导出预设的排除过滤器加入 `kaguya.data/*,addons/kaguya_export/*`，避免重复打包。插件会把 `kaguya.data` 下的配置和可选旧版索引写到包内的 `res://<modId>/data/`，多个皮肤可以使用相同的文件名。Lib 只读取 PCK 中该 ID 目录下的声明和封面。游戏清单仍随 PCK 放在安装目录，圣诞帽的外置挂点文件沿用该模组的要求。
 
-每个开关由一个稳定的键标识。英文 `label` 必填，中文 `labelZh` 可省略，`default` 省略时为开启。Lib 生成界面并按账号和模组独立保存选择，更新配置不会覆盖用户已保存的同名选项。修改声明后重新导出 PCK 并重启游戏。
+每个开关由一个稳定的键标识。英文 `label` 必填，中文 `labelZh` 可省略，`default` 省略时为开启。Lib 生成界面并按模组保存选择，同一电脑用户下的游戏账号共用设置，更新配置不会覆盖用户已保存的同名选项。修改声明后重新导出 PCK 并重启游戏。
 
 ## 外观模式单选
 
@@ -74,7 +74,7 @@ Lib 只显示已加载子模组声明且已注册的联动。每个第三方模�
 3. 在 [IntegrationRegistry.All](src/ThirdParty/IntegrationRegistry.cs) 里加入适配器实例。重新编译 Lib，让参与的子模组在 `supports` 数组里增加对应键并重新导出 PCK。无需修改菜单代码。
 4. 补丁通过 `Participants` 确定参与者，检查 `Target.Status()` 的加载状态、`Enabled` 总开关和 `Value(mod)` 的单模组偏好。没有声明支持的模组应保持原行为。
 
-每个适配器按账号独立保存到下方所列的 Lib 目录中。圣诞帽适配初次读取旧 `holidays.json` 的 `SantaHats` 和各子模组 `kaguya-switches.json` 的 `santaHats`。Lib 已保存的选择优先。旧版配置中的 `integrations` 仅在未提供 `supports` 时用于识别联动键，旧版目标编号、文案和默认值均由适配器接管。
+每个适配器按目标模组 ID 独立保存设置。圣诞帽适配初次读取旧 `holidays.json` 的 `SantaHats` 和各子模组 `kaguya-switches.json` 的 `santaHats`。Lib 已保存的选择优先。旧版配置中的 `integrations` 仅在未提供 `supports` 时用于识别联动键，旧版目标编号、文案和默认值均由适配器接管。
 
 ## 在子模组中读取
 
@@ -95,8 +95,8 @@ IntegrationStatus hats = KaguyaConfig.GetIntegrationStatus("ExampleSkin", "santa
 
 Windows 上的根目录为 `%APPDATA%/SlayTheSpire2/kaguya.config/`，在 Godot 中为 `user://kaguya.config/`。
 
-- `Kaguya.skin/KaguyaSilentRavenSkin/` 保存渡鸦疫医的 `kaguyaMode.json`、`layout.json`、`startupReminder.json`。首次运行时从旧的 `Kugaya.skin` 复制缺失文件。
-- `Kaguya.lib/<平台>/<账号>/mod-<modId>/kaguya-switches.json` 保存子模组开关，例如节日头像。
-- `Kaguya.lib/<平台>/<账号>/mod-STS2-KaguyaLib/third-party/<Key>.json` 保存对应联动的总开关和各子模组偏好。
+- `Kaguya.lib/<modId>/kaguya-switches.json` 保存该模组的开关，例如节日头像。
+- `Kaguya.lib/KaguyaSilentRavenSkin/` 同时保存渡鸦疫医的 `kaguyaMode.json`、`layout.json`、`startupReminder.json`。皮肤可以单独使用，首次运行会依次从 `kaguya.config/Kaguya.skin` 和 `Kugaya.skin` 中该皮肤的目录补齐缺失文件。
+- `Kaguya.lib/<目标模组ID>/<Key>.json` 保存第三方联动的总开关和各子模组偏好，例如 `Kaguya.lib/SlayTheSantaHat/santaHats.json`。
 
-Lib 发现新文件缺失时，从游戏原有的 `mod_data` 目录迁移该账号的配置。读取选项请使用上面的接口，旧目录只作迁移来源。
+同一电脑用户下的游戏账号共用设置。共享文件缺失时，Lib 优先读取当前账号的旧目录 `Kaguya.lib/<平台>/<账号>/mod-<modId>/`，其次读取游戏的 `mod_data`。旧版联动配置来自 Lib 的 `third-party/` 子目录。迁移保留原件，切换账号不会覆盖已迁移的共享文件。
