@@ -27,7 +27,9 @@
 }
 ```
 
-把 `modId` 改成游戏清单中的 `id`，大小写也要相同。只有前三个字段必填。将本仓库 `tools/kaguya_export` 复制到子模组工程的 `addons/kaguya_export` 并在项目设置中启用 Kaguya Data Export。导出预设的排除过滤器加入 `kaguya.data/*,addons/kaguya_export/*`，避免重复打包。插件会把 `kaguya.data` 下的配置和可选旧版索引写到包内的 `res://<modId>/data/`，多个皮肤可以使用相同的文件名。Lib 只读取 PCK 中该 ID 目录下的声明和封面。游戏清单仍随 PCK 放在安装目录，圣诞帽的外置挂点文件沿用该模组的要求。
+把 `modId` 改成游戏清单中的 `id`，大小写也要相同。只有前三个字段必填。将本仓库 `tools/kaguya_export` 复制到子模组工程的 `addons/kaguya_export` 并在项目设置中启用 Kaguya Data Export。导出预设的排除过滤器加入 `kaguya.data/*,addons/kaguya_export/*`，避免重复打包。插件将配置写入 PCK 的 `res://<modId>/kaguya.data/`，避免多个模组的同名文件互相覆盖。
+
+Lib 也能识别直接打入 PCK 的 `res://kaguya.data/kaguya-config.json` 和旧版 `kaguya-skin.json`。只有声明的 `modId` 与游戏清单一致才会注册。旧 PCK 内的 `res://<modId>/data/` 仍可读取。安装目录的 `data/` 留给外置文件，如圣诞帽挂点。Lib 不在该目录查找或写入模组索引。
 
 每个开关由一个稳定的键标识。英文 `label` 必填，中文 `labelZh` 可省略，`default` 省略时为开启。Lib 生成界面并按模组保存选择，同一电脑用户下的游戏账号共用设置，更新配置不会覆盖用户已保存的同名选项。修改声明后重新导出 PCK 并重启游戏。
 

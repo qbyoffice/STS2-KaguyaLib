@@ -97,8 +97,8 @@ internal sealed class RegisteredMod(Mod mod, ModConfig config, ConfigStorage sto
 
 public static class KaguyaConfig
 {
-    private const string ConfigFile = "data/kaguya-config.json";
-    private const string LegacyFile = "data/kaguya-skin.json";
+    private const string ConfigFile = "kaguya-config.json";
+    private const string LegacyFile = "kaguya-skin.json";
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -132,6 +132,26 @@ public static class KaguyaConfig
         foreach (var mod in ModManager.GetLoadedMods()) Discover(mod);
     }
 
+    private static string? ReadIndex(ModStorage storage, string id, string file)
+    {
+        // Both paths below are inside the mod's PCK. Never use its external data directory.
+        var scoped = "kaguya.data/" + file;
+        if (storage.PackFileExists(scoped)) return storage.ReadPackText(scoped) ?? "";
+        var old = "data/" + file;
+        if (storage.PackFileExists(old)) return storage.ReadPackText(old) ?? "";
+
+        // Direct exports keep the project path. It is shared by all mounted packs.
+        var path = "res://kaguya.data/" + file;
+        if (!Godot.FileAccess.FileExists(path)) return null;
+        var text = Godot.FileAccess.GetFileAsString(path).TrimStart('\uFEFF');
+        using var doc = JsonDocument.Parse(text);
+        var root = doc.RootElement;
+        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("modId", out var owner) ||
+            owner.ValueKind != JsonValueKind.String || owner.GetString() != id) return null;
+        GD.Print($"[KaguyaLib] Using {path} for {id}");
+        return text;
+    }
+
     private static void Discover(Mod mod)
     {
         if (mod.state != ModLoadState.Loaded || mod.manifest?.id is not { } id ||
@@ -140,11 +160,11 @@ public static class KaguyaConfig
         {
             var storage = ModStorage.For(id);
             ModConfig? config;
-            if (storage.PackFileExists(ConfigFile))
+            if (ReadIndex(storage, id, ConfigFile) is { } current)
             {
-                config = JsonSerializer.Deserialize<ModConfig>(storage.ReadPackText(ConfigFile) ?? "", JsonOptions);
+                config = JsonSerializer.Deserialize<ModConfig>(current, JsonOptions);
             }
-            else if (storage.ReadPackText(LegacyFile) is { } legacy)
+            else if (ReadIndex(storage, id, LegacyFile) is { } legacy)
             {
                 var old = JsonSerializer.Deserialize<LegacySkin>(legacy, JsonOptions);
                 if (old is not { Schema: "kaguya-skin", SchemaVersion: 1 }) throw new JsonException(LegacyFile);
