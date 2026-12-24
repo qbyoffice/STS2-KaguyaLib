@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b60gp8pnyyx5v"
-path="res://.godot/imported/KaguyaLib.png-3423de4ca6509b916e9df52eacbaa012.ctex"
+uid="uid://8j3o058r2lq"
+path="res://.godot/imported/mod_image.png-cf2dd47ab10d898767005b3d6efdcac6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://KaguyaLib/images/KaguyaLib.png"
-dest_files=["res://.godot/imported/KaguyaLib.png-3423de4ca6509b916e9df52eacbaa012.ctex"]
+source_file="res://STS2-KaguyaLib/mod_image.png"
+dest_files=["res://.godot/imported/mod_image.png-cf2dd47ab10d898767005b3d6efdcac6.ctex"]
 
 [params]
 

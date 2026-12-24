@@ -4,23 +4,23 @@ using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Events.Custom;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 
-namespace KaguyaLib;
+namespace KaguyaLib.ThirdParty.SlayTheSantaHat;
 
 [HarmonyPatch]
-internal static class SantaHats
+internal static class SantaHatPatches
 {
-    internal static IEnumerable<RegisteredMod> Participants =>
-        KaguyaConfig.Mods.Where(m => m.Config.Integrations?.ContainsKey("santaHats") == true);
+    internal static SantaHatIntegration Adapter { get; set; } = null!;
 
     internal static void Filter(Node actor, Node visuals, Node2D? body)
     {
-        if (actor.GetNodeOrNull<Node>("SlayTheSantaHat") is not { } follower) return;
-        var candidates = Participants.Where(m =>
-            m.Config.Integrations!["santaHats"].Status() is IntegrationStatus.LocalLoaded or IntegrationStatus.WorkshopLoaded);
+        if (actor.GetNodeOrNull<Node>(SantaHatIntegration.ModId) is not { } follower) return;
+        if (Adapter.Target.Status() is not (IntegrationStatus.LocalLoaded or IntegrationStatus.WorkshopLoaded)) return;
+        var candidates = Adapter.Participants;
         var owner = candidates.FirstOrDefault(m => m.Mod.assemblies.Contains(visuals.GetType().Assembly));
         if (owner == null && SkeletonHash(body) is { } hash)
-            owner = candidates.FirstOrDefault(m => m.Config.SkeletonHashes?.Contains(hash, StringComparer.OrdinalIgnoreCase) == true);
-        if (owner != null && (!HolidaySettings.Current.SantaHats || !owner.Value("santaHats", true)))
+            owner = candidates.FirstOrDefault(m =>
+                m.Config.SkeletonHashes?.Contains(hash, StringComparer.OrdinalIgnoreCase) == true);
+        if (owner != null && (!Adapter.Enabled || !Adapter.Value(owner)))
             follower.ProcessMode = Node.ProcessModeEnum.Disabled;
     }
 
@@ -36,15 +36,17 @@ internal static class SantaHats
     }
 
     [HarmonyPatch(typeof(NCreature), nameof(NCreature._Ready))]
-    [HarmonyPostfix, HarmonyAfter("SlayTheSantaHat")]
+    [HarmonyPostfix]
+    [HarmonyAfter(SantaHatIntegration.ModId)]
     private static void Combat(NCreature __instance)
     {
-        if (__instance.Entity.IsPlayer && __instance.HasNode("SlayTheSantaHat"))
+        if (__instance.Entity.IsPlayer && __instance.HasNode(SantaHatIntegration.ModId))
             Filter(__instance, __instance.Visuals, __instance.Visuals.GetCurrentBody());
     }
 
     [HarmonyPatch(typeof(NMerchantRoom), nameof(NMerchantRoom._Ready))]
-    [HarmonyPostfix, HarmonyAfter("SlayTheSantaHat")]
+    [HarmonyPostfix]
+    [HarmonyAfter(SantaHatIntegration.ModId)]
     private static void Shop(NMerchantRoom __instance)
     {
         foreach (var player in __instance.PlayerVisuals)
@@ -52,7 +54,8 @@ internal static class SantaHats
     }
 
     [HarmonyPatch(typeof(NFakeMerchant), nameof(NFakeMerchant._Ready))]
-    [HarmonyPostfix, HarmonyAfter("SlayTheSantaHat")]
+    [HarmonyPostfix]
+    [HarmonyAfter(SantaHatIntegration.ModId)]
     private static void FakeShop(NFakeMerchant __instance)
     {
         if (__instance.GetNodeOrNull<Control>("%CharacterContainer") is not { } container) return;

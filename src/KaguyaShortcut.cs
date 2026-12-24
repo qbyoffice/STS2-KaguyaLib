@@ -11,8 +11,8 @@ internal sealed partial class KaguyaShortcut : NButton
     private const string EntryName = "KaguyaLibShortcut";
     private const int Side = 64;
     private const int Gap = 8;
-    private Control? _tip;
     private bool _rightPressed;
+    private Control? _tip;
 
     internal static void Attach(NMainMenu menu)
     {
@@ -25,13 +25,14 @@ internal sealed partial class KaguyaShortcut : NButton
         }
 
         var icon = ResourceLoader.Exists(ModEntry.IconPath)
-            ? ResourceLoader.Load<Texture2D>(ModEntry.IconPath) : null;
+            ? ResourceLoader.Load<Texture2D>(ModEntry.IconPath)
+            : null;
         var shortcut = new KaguyaShortcut
         {
             Name = EntryName,
             AnchorLeft = notes.AnchorLeft, AnchorRight = notes.AnchorRight,
             AnchorTop = notes.AnchorTop, AnchorBottom = notes.AnchorBottom,
-            PivotOffset = new(Side / 2f, Side / 2f),
+            PivotOffset = new Vector2(Side / 2f, Side / 2f),
             FocusMode = FocusModeEnum.All,
             MouseFilter = MouseFilterEnum.Stop,
             MouseDefaultCursorShape = CursorShape.PointingHand
@@ -52,12 +53,14 @@ internal sealed partial class KaguyaShortcut : NButton
             label.AddThemeFontOverride("font", release.GetThemeFont("font"));
             label.AddThemeFontSizeOverride("font_size", release.GetThemeFontSize("font_size"));
         }
+
         label.AddThemeColorOverride("font_color", new Color("ebdfc3"));
         label.AddThemeColorOverride("font_shadow_color", new Color("000000cc"));
         label.AddThemeConstantOverride("shadow_offset_y", 2);
         shortcut.AddChild(label);
 
         menu.AddChild(shortcut);
+
         void Sync()
         {
             if (!IsInstanceValid(shortcut) || !menu.IsInsideTree()) return;
@@ -67,7 +70,7 @@ internal sealed partial class KaguyaShortcut : NButton
             shortcut.SetEnabled(show);
             if (!show) return;
 
-            float top = notes.OffsetBottom + Gap;
+            var top = notes.OffsetBottom + Gap;
             if (menu.GetNodeOrNull<Control>("RitsuLibMainMenuModSettings") is { Visible: true } ritsu)
                 top = Math.Max(top, ritsu.OffsetBottom + Gap);
 
@@ -85,18 +88,22 @@ internal sealed partial class KaguyaShortcut : NButton
             other.VisibilityChanged += Sync;
             other.ItemRectChanged += Sync;
         }
+
         Sync();
     }
 
-    internal static TextureRect CreateIcon(Texture2D texture) => new()
+    internal static TextureRect CreateIcon(Texture2D texture)
     {
-        Name = "Icon", Texture = texture,
-        AnchorRight = 1, AnchorBottom = 1,
-        ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-        StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-        TextureFilter = TextureFilterEnum.LinearWithMipmaps,
-        MouseFilter = MouseFilterEnum.Ignore
-    };
+        return new TextureRect
+        {
+            Name = "Icon", Texture = texture,
+            AnchorRight = 1, AnchorBottom = 1,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            TextureFilter = TextureFilterEnum.LinearWithMipmaps,
+            MouseFilter = MouseFilterEnum.Ignore
+        };
+    }
 
     public override void _Ready()
     {
@@ -115,7 +122,7 @@ internal sealed partial class KaguyaShortcut : NButton
         }
 
         AcceptEvent();
-        bool open = _rightPressed && !mouse.Pressed && GetRect().HasPoint(Position + mouse.Position);
+        var open = _rightPressed && !mouse.Pressed && GetRect().HasPoint(Position + mouse.Position);
         _rightPressed = mouse.Pressed && IsEnabled;
         if (open) OpenMenu(true);
     }
@@ -131,6 +138,7 @@ internal sealed partial class KaguyaShortcut : NButton
             page = new KaguyaMenu { Name = nameof(KaguyaMenu), Visible = false };
             stack.AddChild(page);
         }
+
         page.ShowDiagnostics = diagnostics;
         stack.Push(page);
     }

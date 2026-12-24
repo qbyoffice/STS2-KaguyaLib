@@ -1,14 +1,15 @@
 using Godot;
+using KaguyaLib.ThirdParty;
 using static KaguyaLib.MenuStyle;
 
 namespace KaguyaLib;
 
 internal sealed partial class ThirdPartyPanel : HBoxContainer
 {
-    private static bool Zh => ModEntry.Chinese;
     private readonly List<(Button Tab, VBoxContainer Page, Action Refresh)> _groups = new();
-    private readonly ScrollContainer _scroll = Scroll();
     private readonly VBoxContainer _pages = Stack<VBoxContainer>();
+    private readonly ScrollContainer _scroll = Scroll();
+    private static bool Zh => ModEntry.Chinese;
 
     public override void _Ready()
     {
@@ -16,7 +17,7 @@ internal sealed partial class ThirdPartyPanel : HBoxContainer
         SizeFlagsVertical = SizeFlags.ExpandFill;
         AddThemeConstantOverride("separation", 0);
         var nav = Panel("d3dcee", 16, 28);
-        nav.CustomMinimumSize = new(366, 0);
+        nav.CustomMinimumSize = new Vector2(366, 0);
         AddChild(nav);
         var choices = Stack<VBoxContainer>(10);
         choices.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -30,21 +31,21 @@ internal sealed partial class ThirdPartyPanel : HBoxContainer
         _pages.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _scroll.AddChild(_pages);
 
-        var groups = KaguyaConfig.Mods
-            .SelectMany(m => (m.Config.Integrations ?? new()).Select(p => (Mod: m, p.Key, Target: p.Value)))
-            .GroupBy(p => p.Target.ModId).OrderBy(g => g.Key);
-        foreach (var group in groups)
+        foreach (var adapter in IntegrationRegistry.All)
         {
-            var tab = ActionButton($"Integration{_groups.Count}", group.Key, () => SelectGroup(group.Key));
+            var participants = adapter.Participants.OrderBy(m => m.Config.ModId).ToArray();
+            if (participants.Length == 0) continue;
+            var id = adapter.Target.ModId;
+            var tab = ActionButton($"Integration{_groups.Count}", id, () => SelectGroup(id));
             tab.ToggleMode = true;
-            tab.CustomMinimumSize = new(0, 64);
+            tab.CustomMinimumSize = new Vector2(0, 64);
             tab.Alignment = HorizontalAlignment.Left;
             tab.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-            tab.TooltipText = group.Key;
+            tab.TooltipText = id;
             choices.AddChild(tab);
             var page = Stack<VBoxContainer>(16);
             _pages.AddChild(page);
-            var title = TextLine(34, Ink, group.Key);
+            var title = TextLine(34, Ink, id);
             title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             page.AddChild(title);
             var status = TextLine(22, Muted);
@@ -52,70 +53,69 @@ internal sealed partial class ThirdPartyPanel : HBoxContainer
             status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             page.AddChild(status);
             page.AddChild(Rule());
-            var error = TextLine(20, "733c40", Zh ? "无法保存设置，已恢复原值。" : "Could not save settings. Previous values restored.");
+            var error = TextLine(20, "733c40",
+                Zh ? "无法保存设置，已恢复原值。" : "Could not save settings. Previous values restored.");
             error.Hide();
             page.AddChild(error);
-            var hats = group.Any(p => p.Key == "santaHats");
-            CheckButton? master = null;
-            if (hats)
+            var master = AddToggle(page, Caption(adapter.Master));
+            master.Name = char.ToUpperInvariant(adapter.Key[0]) + adapter.Key[1..];
+            master.Toggled += enabled =>
             {
-                master = AddToggle(page, Zh ? "允许 Kaguya 皮肤佩戴圣诞帽" : "Allow Santa hats on Kaguya skins");
-                master.Name = "SantaHats";
-                master.Toggled += enabled =>
-                {
-                    error.Visible = !HolidaySettings.Save(HolidaySettings.Current with { SantaHats = enabled });
-                    master.SetPressedNoSignal(HolidaySettings.Current.SantaHats);
-                };
-                var note = TextLine(20, Muted, Zh ? "总开关关闭时，各皮肤的选择仍会保留。更改在下次进入战斗或商店时生效。"
-                    : "Your skin preferences are kept when this is off. Changes apply in new battles and shops.");
+                error.Visible = !adapter.SaveMaster(enabled);
+                master.SetPressedNoSignal(adapter.Enabled);
+            };
+            var description = adapter.Note(Zh);
+            if (!string.IsNullOrWhiteSpace(description))
+            {
+                var note = TextLine(20, Muted, description);
                 note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
                 page.AddChild(note);
-                page.AddChild(Rule());
             }
+
+            page.AddChild(Rule());
             page.AddChild(TextLine(27, Ink, Zh ? "已接入的模组" : "Connected mods"));
-            var refresh = new List<Action>();
-            foreach (var (mod, key, target) in group.OrderBy(p => p.Mod.Config.ModId))
+            var switches = new List<(CheckButton Button, RegisteredMod Mod)>();
+            foreach (var mod in participants)
             {
-                var name = KaguyaMenu.DisplayName(mod);
-                if (mod.Config.Switches?.GetValueOrDefault(key) is not { } toggle)
-                {
-                    page.AddChild(TextLine(23, Muted, name));
-                    continue;
-                }
-                var label = Zh ? toggle.LabelZh ?? toggle.Label : toggle.Label;
-                var button = AddToggle(page, key == "santaHats" ? name : $"{name}    {label}");
-                button.TooltipText = label;
-                button.SetMeta("key", key);
+                var button = AddToggle(page, KaguyaMenu.DisplayName(mod));
+                button.SetMeta("key", adapter.Key);
                 button.SetMeta("modId", mod.Config.ModId);
                 button.Toggled += enabled =>
                 {
-                    error.Visible = !mod.Save(key, enabled);
-                    button.SetPressedNoSignal(mod.Value(key));
+                    error.Visible = !adapter.SaveMod(mod, enabled);
+                    button.SetPressedNoSignal(adapter.Value(mod));
                 };
-                refresh.Add(() =>
-                {
-                    button.Disabled = target.Status() == IntegrationStatus.Missing;
-                    button.SetPressedNoSignal(!button.Disabled && mod.Value(key));
-                });
+                switches.Add((button, mod));
             }
+
             _groups.Add((tab, page, () =>
             {
-                var state = group.Max(p => p.Target.Status());
+                var state = adapter.Target.Status();
                 status.Text = IntegrationText(state, Zh);
-                if (master != null)
+                master.Disabled = state == IntegrationStatus.Missing;
+                master.SetPressedNoSignal(!master.Disabled && adapter.Enabled);
+                foreach (var (button, mod) in switches)
                 {
-                    master.Disabled = state == IntegrationStatus.Missing;
-                    master.SetPressedNoSignal(!master.Disabled && HolidaySettings.Current.SantaHats);
+                    button.Disabled = master.Disabled;
+                    button.SetPressedNoSignal(!button.Disabled && adapter.Value(mod));
                 }
-                foreach (var action in refresh) action();
             }));
         }
+
         if (_groups.Count == 0)
         {
             nav.Hide();
             _pages.AddChild(TextLine(25, Muted, Zh ? "已加载的模组没有声明第三方联动。" : "No third-party integrations declared."));
         }
-        else SelectGroup(_groups[0].Tab.Text);
+        else
+        {
+            SelectGroup(_groups[0].Tab.Text);
+        }
+    }
+
+    private static string Caption(Toggle option)
+    {
+        return Zh ? option.LabelZh ?? option.Label : option.Label;
     }
 
     private void SelectGroup(string id)
@@ -125,6 +125,7 @@ internal sealed partial class ThirdPartyPanel : HBoxContainer
             page.Visible = tab.Text == id;
             tab.SetPressedNoSignal(page.Visible);
         }
+
         _scroll.ScrollVertical = 0;
         Refresh();
     }
@@ -132,16 +133,20 @@ internal sealed partial class ThirdPartyPanel : HBoxContainer
     internal void Refresh()
     {
         foreach (var entry in _groups)
-            if (entry.Page.Visible) entry.Refresh();
+            if (entry.Page.Visible)
+                entry.Refresh();
     }
 
-    private static string IntegrationText(IntegrationStatus status, bool zh) => status switch
+    private static string IntegrationText(IntegrationStatus status, bool zh)
     {
-        IntegrationStatus.LocalLoaded => zh ? "本地模组已加载" : "Local mod loaded",
-        IntegrationStatus.WorkshopLoaded => zh ? "创意工坊模组已加载" : "Workshop mod loaded",
-        IntegrationStatus.LocalInstalled => zh ? "本地已安装，尚未加载" : "Local mod installed, not loaded",
-        IntegrationStatus.WorkshopInstalled => zh ? "创意工坊已安装，尚未加载" : "Workshop mod installed, not loaded",
-        IntegrationStatus.WorkshopFolder => zh ? "检测到创意工坊目录，尚未加载" : "Workshop folder found, not loaded",
-        _ => zh ? "本地和创意工坊均未检测到该模组" : "Not found locally or in the Workshop"
-    };
+        return status switch
+        {
+            IntegrationStatus.LocalLoaded => zh ? "本地模组已加载" : "Local mod loaded",
+            IntegrationStatus.WorkshopLoaded => zh ? "创意工坊模组已加载" : "Workshop mod loaded",
+            IntegrationStatus.LocalInstalled => zh ? "本地已安装，尚未加载" : "Local mod installed, not loaded",
+            IntegrationStatus.WorkshopInstalled => zh ? "创意工坊已安装，尚未加载" : "Workshop mod installed, not loaded",
+            IntegrationStatus.WorkshopFolder => zh ? "检测到创意工坊目录，尚未加载" : "Workshop folder found, not loaded",
+            _ => zh ? "本地和创意工坊均未检测到该模组" : "Not found locally or in the Workshop"
+        };
+    }
 }

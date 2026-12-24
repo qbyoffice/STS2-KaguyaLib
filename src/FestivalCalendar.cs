@@ -2,7 +2,12 @@ using System.Globalization;
 
 namespace KaguyaLib;
 
-internal enum Festival { None, Christmas, LunarNewYear }
+internal enum Festival
+{
+    None,
+    Christmas,
+    LunarNewYear
+}
 
 internal static class FestivalCalendar
 {

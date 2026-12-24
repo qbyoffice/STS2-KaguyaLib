@@ -1,19 +1,30 @@
 <Project Sdk="Godot.NET.Sdk/4.5.1">
-  <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
-    <RootNamespace>KaguyaLib</RootNamespace>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.1.0</Version>
-    <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
-  </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="Book.StS2.RefLib" Version="0.115.0-beta" PrivateAssets="all" ExcludeAssets="build" />
-  </ItemGroup>
-  <Target Name="StageMod" AfterTargets="Build">
-    <MakeDir Directories="$(MSBuildProjectDirectory)/dist" />
-    <Touch Files="$(MSBuildProjectDirectory)/dist/.gdignore" AlwaysCreate="true" />
-    <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)/STS2-KaguyaLib.json"
-          DestinationFolder="$(MSBuildProjectDirectory)/dist/STS2-KaguyaLib" />
-  </Target>
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <RootNamespace>KaguyaLib</RootNamespace>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Version>0.1.0</Version>
+        <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
+        <GameBranch Condition="'$(GameBranch)' == ''">Beta</GameBranch>
+        <ReferenceVersion>0.115.0-beta</ReferenceVersion>
+        <StageDir>$(MSBuildProjectDirectory)/dist/STS2-KaguyaLib</StageDir>
+        <Manifest>STS2-KaguyaLib.json</Manifest>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(GameBranch)' == 'Public'">
+        <ReferenceVersion>0.111.1</ReferenceVersion>
+        <DefineConstants>$(DefineConstants);STS2_PUBLIC</DefineConstants>
+        <StageDir>$(MSBuildProjectDirectory)/dist/public/STS2-KaguyaLib</StageDir>
+        <Manifest>tools/public/STS2-KaguyaLib.json</Manifest>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Book.StS2.RefLib" Version="$(ReferenceVersion)" PrivateAssets="all" ExcludeAssets="build"/>
+    </ItemGroup>
+    <Target Name="StageMod" AfterTargets="Build">
+        <MakeDir Directories="$(MSBuildProjectDirectory)/dist"/>
+        <Touch Files="$(MSBuildProjectDirectory)/dist/.gdignore" AlwaysCreate="true"/>
+        <Copy SourceFiles="$(TargetPath);$(MSBuildProjectDirectory)/$(Manifest)" DestinationFolder="$(StageDir)"/>
+        <Copy Condition="'$(GameBranch)' == 'Public' and Exists('dist/STS2-KaguyaLib/STS2-KaguyaLib.pck')"
+              SourceFiles="dist/STS2-KaguyaLib/STS2-KaguyaLib.pck" DestinationFolder="$(StageDir)"/>
+    </Target>
 </Project>
