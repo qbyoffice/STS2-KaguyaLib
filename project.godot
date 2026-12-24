@@ -1,0 +1,15 @@
+config_version=5
+
+[application]
+
+config/name="STS2-KaguyaLib"
+config/features=PackedStringArray("4.5", "C#", "Mobile")
+config/icon="res://KaguyaLib/images/KaguyaLib.png"
+
+[dotnet]
+
+project/assembly_name="STS2-KaguyaLib"
+
+[rendering]
+
+renderer/rendering_method="mobile"
