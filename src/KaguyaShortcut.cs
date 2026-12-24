@@ -1,5 +1,7 @@
 using Godot;
+using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
+using MegaCrit.Sts2.Core.Nodes.HoverTips;
 using MegaCrit.Sts2.Core.Nodes.Screens.MainMenu;
 
 namespace KaguyaLib;
@@ -9,6 +11,8 @@ internal sealed partial class KaguyaShortcut : NButton
     private const string EntryName = "KaguyaLibShortcut";
     private const int Side = 64;
     private const int Gap = 8;
+    private Control? _tip;
+    private bool _rightPressed;
 
     internal static void Attach(NMainMenu menu)
     {
@@ -30,8 +34,7 @@ internal sealed partial class KaguyaShortcut : NButton
             PivotOffset = new(Side / 2f, Side / 2f),
             FocusMode = FocusModeEnum.All,
             MouseFilter = MouseFilterEnum.Stop,
-            MouseDefaultCursorShape = CursorShape.PointingHand,
-            TooltipText = "KaguyaLib"
+            MouseDefaultCursorShape = CursorShape.PointingHand
         };
         if (icon != null)
             shortcut.AddChild(CreateIcon(icon));
@@ -82,18 +85,6 @@ internal sealed partial class KaguyaShortcut : NButton
             other.VisibilityChanged += Sync;
             other.ItemRectChanged += Sync;
         }
-        shortcut.Connect(NClickableControl.SignalName.Released, Callable.From<NClickableControl>(_ =>
-        {
-            if (!shortcut.IsVisibleInTree() || menu.SubmenuStack.SubmenusOpen) return;
-            var stack = menu.SubmenuStack;
-            var page = stack.GetNodeOrNull<KaguyaMenu>(nameof(KaguyaMenu));
-            if (page == null)
-            {
-                page = new KaguyaMenu { Name = nameof(KaguyaMenu), Visible = false };
-                stack.AddChild(page);
-            }
-            stack.Push(page);
-        }));
         Sync();
     }
 
@@ -107,18 +98,92 @@ internal sealed partial class KaguyaShortcut : NButton
         MouseFilter = MouseFilterEnum.Ignore
     };
 
-    public override void _Ready() => ConnectSignals();
+    public override void _Ready()
+    {
+        ConnectSignals();
+        Connect(NClickableControl.SignalName.Released, Callable.From<NClickableControl>(_ => OpenMenu(false)));
+        ItemRectChanged += PositionTip;
+        TreeExiting += HideTip;
+    }
+
+    public override void _GuiInput(InputEvent inputEvent)
+    {
+        if (inputEvent is not InputEventMouseButton { ButtonIndex: MouseButton.Right } mouse)
+        {
+            base._GuiInput(inputEvent);
+            return;
+        }
+
+        AcceptEvent();
+        bool open = _rightPressed && !mouse.Pressed && GetRect().HasPoint(Position + mouse.Position);
+        _rightPressed = mouse.Pressed && IsEnabled;
+        if (open) OpenMenu(true);
+    }
+
+    private void OpenMenu(bool diagnostics)
+    {
+        var stack = GetParent<NMainMenu>().SubmenuStack;
+        if (!IsEnabled || !IsVisibleInTree() || stack.SubmenusOpen) return;
+        HideTip();
+        var page = stack.GetNodeOrNull<KaguyaMenu>(nameof(KaguyaMenu));
+        if (page == null)
+        {
+            page = new KaguyaMenu { Name = nameof(KaguyaMenu), Visible = false };
+            stack.AddChild(page);
+        }
+        page.ShowDiagnostics = diagnostics;
+        stack.Push(page);
+    }
+
+    private void ShowTip()
+    {
+        if (NHoverTipSet.shouldBlockHoverTips || NGame.IsDebugHidingHoverTips ||
+            NGame.Instance?.HoverTipsContainer is not { } layer || IsInstanceValid(_tip)) return;
+
+        // The vanilla scene accepts dynamic strings without a localization table in the PCK.
+        _tip = ResourceLoader.Load<PackedScene>("res://scenes/ui/hover_tip.tscn").Instantiate<Control>();
+        _tip.Name = "KaguyaLibHoverTip";
+        _tip.GetNode<Label>("%Title").Text = $"KaguyaLib v{ModEntry.Version}";
+        var status = ModEntry.Status(HasNode("Icon"));
+        _tip.GetNode<RichTextLabel>("%Description").Text = ModEntry.Chinese
+            ? $"状态：{status}\n兼容基线：{ModEntry.Compatibility}\n左键：打开模组设置\n右键：打开诊断面板"
+            : $"Status: {status}\nCompatibility: {ModEntry.Compatibility}\nLeft click: Mod settings\nRight click: Diagnostics";
+        layer.AddChild(_tip);
+        _tip.ResetSize();
+        _tip.Resized += PositionTip;
+        PositionTip();
+    }
+
+    private void PositionTip()
+    {
+        if (!IsInstanceValid(_tip) || !IsInsideTree()) return;
+        var bounds = GetGlobalRect();
+        var available = (GetViewportRect().Size - _tip!.Size).Max(Vector2.Zero);
+        _tip.GlobalPosition = new Vector2(bounds.End.X - _tip.Size.X, bounds.End.Y + Gap)
+            .Clamp(Vector2.Zero, available);
+    }
+
+    private void HideTip()
+    {
+        if (!IsInstanceValid(_tip)) return;
+        _tip!.Hide();
+        _tip.QueueFree();
+        _tip = null;
+    }
 
     protected override void OnFocus()
     {
         base.OnFocus();
         Scale = Vector2.One * 1.06f;
         Modulate = new Color(1.15f, 1.15f, 1.15f);
+        ShowTip();
     }
 
     protected override void OnUnfocus()
     {
         base.OnUnfocus();
+        _rightPressed = false;
+        HideTip();
         Scale = Vector2.One;
         Modulate = Colors.White;
     }
