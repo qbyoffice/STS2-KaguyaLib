@@ -11,7 +11,6 @@ internal sealed partial class KaguyaShortcut : NButton
     private const string EntryName = "KaguyaLibShortcut";
     private const int Side = 64;
     private const int Gap = 8;
-    private bool _rightPressed;
     private Control? _tip;
 
     internal static void Attach(NMainMenu menu)
@@ -108,26 +107,23 @@ internal sealed partial class KaguyaShortcut : NButton
     public override void _Ready()
     {
         ConnectSignals();
-        Connect(NClickableControl.SignalName.Released, Callable.From<NClickableControl>(_ => OpenMenu(false)));
+        Connect(NClickableControl.SignalName.Released, Callable.From<NClickableControl>(_ => OpenMenu()));
         ItemRectChanged += PositionTip;
         TreeExiting += HideTip;
     }
 
     public override void _GuiInput(InputEvent inputEvent)
     {
-        if (inputEvent is not InputEventMouseButton { ButtonIndex: MouseButton.Right } mouse)
+        if (inputEvent is InputEventMouseButton { ButtonIndex: MouseButton.Right })
         {
-            base._GuiInput(inputEvent);
+            AcceptEvent();
             return;
         }
 
-        AcceptEvent();
-        var open = _rightPressed && !mouse.Pressed && GetRect().HasPoint(Position + mouse.Position);
-        _rightPressed = mouse.Pressed && IsEnabled;
-        if (open) OpenMenu(true);
+        base._GuiInput(inputEvent);
     }
 
-    private void OpenMenu(bool diagnostics)
+    private void OpenMenu()
     {
         var stack = GetParent<NMainMenu>().SubmenuStack;
         if (!IsEnabled || !IsVisibleInTree() || stack.SubmenusOpen) return;
@@ -139,7 +135,6 @@ internal sealed partial class KaguyaShortcut : NButton
             stack.AddChild(page);
         }
 
-        page.ShowDiagnostics = diagnostics;
         stack.Push(page);
     }
 
@@ -154,8 +149,8 @@ internal sealed partial class KaguyaShortcut : NButton
         _tip.GetNode<Label>("%Title").Text = $"KaguyaLib v{ModEntry.Version}";
         var status = ModEntry.Status(HasNode("Icon"));
         _tip.GetNode<RichTextLabel>("%Description").Text = ModEntry.Chinese
-            ? $"状态：{status}\n兼容基线：{ModEntry.Compatibility}\n左键：打开模组设置\n右键：打开诊断面板"
-            : $"Status: {status}\nCompatibility: {ModEntry.Compatibility}\nLeft click: Mod settings\nRight click: Diagnostics";
+            ? $"状态：{status}\n兼容基线：{ModEntry.Compatibility}\n左键：打开模组设置"
+            : $"Status: {status}\nCompatibility: {ModEntry.Compatibility}\nLeft click: Mod settings";
         layer.AddChild(_tip);
         _tip.ResetSize();
         _tip.Resized += PositionTip;
@@ -190,7 +185,6 @@ internal sealed partial class KaguyaShortcut : NButton
     protected override void OnUnfocus()
     {
         base.OnUnfocus();
-        _rightPressed = false;
         HideTip();
         Scale = Vector2.One;
         Modulate = Colors.White;

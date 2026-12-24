@@ -17,7 +17,6 @@ internal sealed partial class KaguyaMenu : NSubmenu
     };
 
     private readonly ScrollContainer _details = Scroll();
-    private readonly Label _diagnostics = TextLine(25, Ink);
     private readonly VBoxContainer _list = Stack<VBoxContainer>(6);
     private readonly Label _message = TextLine(19, "733c40");
     private readonly VBoxContainer _options = Stack<VBoxContainer>(14);
@@ -29,14 +28,13 @@ internal sealed partial class KaguyaMenu : NSubmenu
     private readonly Label _title = TextLine(36, Ink);
     private readonly Label _version = TextLine(22, Muted);
     private NBackButton _back = null!;
-    private Control _body = null!, _tabs = null!;
+    private Control _body = null!;
     private Button _expand = null!, _folder = null!, _workshop = null!;
     private Texture2D? _logo;
     private Button _normalTab = null!, _thirdTab = null!;
     private RegisteredMod? _selected;
-    private Control _watermark = null!, _drawer = null!, _sidebar = null!, _coverPanel = null!, _strip = null!;
+    private Control _watermark = null!, _drawer = null!, _coverPanel = null!;
     private static bool Zh => ModEntry.Chinese;
-    internal bool ShowDiagnostics { get; set; }
     protected override Control InitialFocusedControl => _back;
 
     public override void _Ready()
@@ -85,12 +83,7 @@ internal sealed partial class KaguyaMenu : NSubmenu
         _settings.AddChild(_options);
         var heading = TextLine(29, Ink, Zh ? "模组设置" : "Mod settings");
         _options.AddChild(heading);
-        center.AddChild(_diagnostics);
-        _diagnostics.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _diagnostics.AddThemeConstantOverride("line_spacing", 15);
-        _diagnostics.VerticalAlignment = VerticalAlignment.Top;
-        _sidebar = BuildDetails();
-        body.AddChild(_sidebar);
+        body.AddChild(BuildDetails());
         foreach (var mod in KaguyaConfig.Mods.OrderByDescending(m => m.Config.Portraits != null)
                      .ThenBy(m => m.Config.ModId))
         {
@@ -134,7 +127,6 @@ internal sealed partial class KaguyaMenu : NSubmenu
         row.AddChild(TextLine(34, Ink, "KaguyaLib"));
         row.AddChild(TextLine(23, Muted, $"v{ModEntry.Version}"));
         var tabs = Stack<HBoxContainer>(2);
-        _tabs = tabs;
         row.AddChild(tabs);
         _normalTab = ActionButton("NormalTab", Zh ? "模组设置" : "Mod settings", () => ShowThirdParty(false));
         _thirdTab = ActionButton("ThirdPartyTab", Zh ? "第三方设置" : "Third-party settings", () => ShowThirdParty(true));
@@ -168,9 +160,9 @@ internal sealed partial class KaguyaMenu : NSubmenu
 
     private Control BuildList()
     {
-        _strip = Panel("bcc9e5");
+        var strip = Panel("bcc9e5");
         var row = Stack<HBoxContainer>();
-        _strip.AddChild(row);
+        strip.AddChild(row);
         _expand = ActionButton("ExpandMods", "", () => Expand(!_drawer.Visible));
         _expand.CustomMinimumSize = new Vector2(80, 0);
         row.AddChild(_expand);
@@ -181,7 +173,7 @@ internal sealed partial class KaguyaMenu : NSubmenu
         _drawer.AddChild(scroll);
         _list.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         scroll.AddChild(_list);
-        return _strip;
+        return strip;
     }
 
     private void Expand(bool open)
@@ -241,7 +233,7 @@ internal sealed partial class KaguyaMenu : NSubmenu
         _selected = mod;
         _message.Text = "";
         _settings.Visible = mod != null;
-        _watermark.Visible = mod == null && !ShowDiagnostics;
+        _watermark.Visible = mod == null;
         foreach (var entry in _pages)
         {
             entry.Button.SetPressedNoSignal(entry.Mod == mod);
@@ -432,21 +424,8 @@ internal sealed partial class KaguyaMenu : NSubmenu
 
     public override void OnSubmenuOpened()
     {
-        _tabs.Visible = !ShowDiagnostics;
         ShowThirdParty(false);
-        _strip.Visible = _sidebar.Visible = !ShowDiagnostics;
-        _diagnostics.Visible = ShowDiagnostics;
         Expand(false);
         SelectMod(null);
-        if (!ShowDiagnostics) return;
-#if STS2_PUBLIC
-        var game = MegaCrit.Sts2.Core.Debug.ReleaseInfoManager.Instance.ReleaseInfo?.Version ?? "";
-#else
-        var game = ModHelper.GetGameVersion() ?? "";
-#endif
-        var status = ModEntry.Status(ResourceLoader.Exists(ModEntry.IconPath));
-        _diagnostics.Text = Zh
-            ? $"诊断面板\n状态    {status}\n游戏版本    {game}\n兼容基线    {ModEntry.Compatibility}\n图标资源    {ModEntry.IconPath}"
-            : $"Diagnostics\nStatus    {status}\nGame version    {game}\nCompatibility    {ModEntry.Compatibility}\nIcon    {ModEntry.IconPath}";
     }
 }

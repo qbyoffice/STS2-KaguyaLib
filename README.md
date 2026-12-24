@@ -95,8 +95,8 @@ IntegrationStatus hats = KaguyaConfig.GetIntegrationStatus("ExampleSkin", "santa
 
 Windows 上的根目录为 `%APPDATA%/SlayTheSpire2/kaguya.config/`，在 Godot 中为 `user://kaguya.config/`。
 
-- `Kaguya.lib/<modId>/kaguya-switches.json` 保存该模组的开关，例如节日头像。
-- `Kaguya.lib/KaguyaSilentRavenSkin/` 同时保存渡鸦疫医的 `kaguyaMode.json`、`layout.json`、`startupReminder.json`。皮肤可以单独使用，首次运行会依次从 `kaguya.config/Kaguya.skin` 和 `Kugaya.skin` 中该皮肤的目录补齐缺失文件。
-- `Kaguya.lib/<目标模组ID>/<Key>.json` 保存第三方联动的总开关和各子模组偏好，例如 `Kaguya.lib/SlayTheSantaHat/santaHats.json`。
+- `kaguya.lib/<modId>/kaguya-switches.json` 保存该模组的开关，例如节日头像。
+- `kaguya.lib/KaguyaSilentRavenSkin/` 同时保存渡鸦疫医的 `kaguyaMode.json`、`layout.json`、`startupReminder.json`。皮肤可以单独使用，首次运行会依次从 `kaguya.config/Kaguya.skin` 和 `Kugaya.skin` 中该皮肤的目录补齐缺失文件。旧目录只读，不会重新创建。
+- `kaguya.lib/<目标模组ID>/<Key>.json` 保存第三方联动的总开关和各子模组偏好，例如 `kaguya.lib/SlayTheSantaHat/santaHats.json`。
 
 同一电脑用户下的游戏账号共用设置。共享文件缺失时，Lib 优先读取当前账号的旧目录 `Kaguya.lib/<平台>/<账号>/mod-<modId>/`，其次读取游戏的 `mod_data`。旧版联动配置来自 Lib 的 `third-party/` 子目录。迁移保留原件，切换账号不会覆盖已迁移的共享文件。

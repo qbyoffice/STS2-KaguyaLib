@@ -9,7 +9,8 @@ internal sealed class ConfigStorage
 {
     private readonly string _id;
     private readonly string _directory;
-    private static string Root => ProjectSettings.GlobalizePath("user://kaguya.config/Kaguya.lib");
+    private static string Root => ProjectSettings.GlobalizePath("user://kaguya.config/kaguya.lib");
+    private static string PreviousRoot => ProjectSettings.GlobalizePath("user://kaguya.config/Kaguya.lib");
 
     internal ConfigStorage(string id)
     {
@@ -32,7 +33,7 @@ internal sealed class ConfigStorage
         try
         {
             var account = UserDataPathProvider.GetAccountScopedBasePath("")["user://".Length..];
-            var path = Path.Combine(Root, account, "mod-" + FolderName(id), name);
+            var path = Path.Combine(PreviousRoot, account, "mod-" + FolderName(id), name);
             return File.Exists(path) ? File.ReadAllText(path) : ModStorage.For(id).ReadText(name);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -48,7 +49,10 @@ internal sealed class ConfigStorage
         try
         {
             if (File.Exists(path)) return File.ReadAllText(path);
-            var legacy = legacyLibFile == null ? ReadLegacy(_id, name) : ReadLegacy(ModEntry.Id, legacyLibFile);
+            // On case-sensitive filesystems the previous shared directory is distinct.
+            var previous = Path.Combine(PreviousRoot, Path.GetFileName(_directory), name);
+            var legacy = File.Exists(previous) ? File.ReadAllText(previous)
+                : legacyLibFile == null ? ReadLegacy(_id, name) : ReadLegacy(ModEntry.Id, legacyLibFile);
             if (legacy == null) return null;
             WriteText(name, legacy, overwrite: false);
             return File.Exists(path) ? File.ReadAllText(path) : legacy;
