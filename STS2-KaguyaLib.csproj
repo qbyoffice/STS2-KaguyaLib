@@ -6,14 +6,9 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Version>0.1.0</Version>
         <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
-        <GameBranch Condition="'$(GameBranch)' == ''">Beta</GameBranch>
-        <ReferenceVersion>0.115.0-beta</ReferenceVersion>
-    </PropertyGroup>
-    <PropertyGroup Condition="'$(GameBranch)' == 'Public'">
-        <ReferenceVersion>0.111.1</ReferenceVersion>
-        <DefineConstants>$(DefineConstants);STS2_PUBLIC</DefineConstants>
     </PropertyGroup>
     <ItemGroup>
-        <PackageReference Include="Book.StS2.RefLib" Version="$(ReferenceVersion)" PrivateAssets="all" ExcludeAssets="build"/>
+        <!-- A single DLL for Public and Beta. Compile against the older game API. -->
+        <PackageReference Include="Book.StS2.RefLib" Version="0.111.1" PrivateAssets="all" ExcludeAssets="build"/>
     </ItemGroup>
 </Project>

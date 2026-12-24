@@ -4,14 +4,9 @@
 
 ## 构建版本
 
-使用 .NET 9 和 Godot 4.5.1 Mono。Godot 的 .NET 构建会在 `.godot/mono/temp/bin/<构建配置>/` 生成 DLL。用 Windows Desktop 预设导出 `STS2-KaguyaLib.pck` 时自行选择保存位置，两个分支共用此资源包。
+Public 0.111.1 和 Beta 0.115.0 共用同一份 DLL、PCK 和清单。切换游戏分支时无需更换 KaguyaLib，两个分支读取同一份本地配置。第三方模组的最低游戏版本以各自清单为准。
 
-| 游戏分支 | 构建命令 | 对应清单 |
-| --- | --- | --- |
-| Beta 0.115.0 | `dotnet build STS2-KaguyaLib.csproj -c ExportRelease` | `STS2-KaguyaLib.json` |
-| Public 0.111.1 | `dotnet build STS2-KaguyaLib.csproj -c ExportRelease -p:GameBranch=Public` | `tools/public/STS2-KaguyaLib.json` |
-
-切换分支时保留 NuGet 还原步骤，确保使用相应版本的游戏接口。Public 与 Beta 读取同一份本地配置。
+使用 .NET 9 和 Godot 4.5.1 Mono，在项目根目录执行 `dotnet build STS2-KaguyaLib.csproj -c ExportRelease`。工程统一引用 0.111.1 的游戏接口。用 Windows Desktop 预设导出 `STS2-KaguyaLib.pck`，与 `.godot/mono/temp/bin/ExportRelease/STS2-KaguyaLib.dll` 和项目根目录的 `STS2-KaguyaLib.json` 一起安装。
 
 ## 最小示例
 

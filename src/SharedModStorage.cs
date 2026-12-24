@@ -1,10 +1,9 @@
-#if STS2_PUBLIC
 using Godot;
 using MegaCrit.Sts2.Core.Saves;
 
 namespace KaguyaLib;
 
-// Public 0.111.1 predates the game's ModStorage API.
+// Keep both branches independent of the game's Beta-only ModStorage type.
 internal sealed class ModStorage
 {
     private readonly string _pack;
@@ -43,4 +42,3 @@ internal sealed class ModStorage
         }
     }
 }
-#endif
