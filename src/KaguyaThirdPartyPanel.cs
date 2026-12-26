@@ -4,7 +4,7 @@ using static KaguyaLib.MenuStyle;
 
 namespace KaguyaLib;
 
-internal sealed partial class ThirdPartyPanel : HBoxContainer
+internal sealed partial class KaguyaThirdPartyPanel : HBoxContainer
 {
     private readonly List<(Button Tab, VBoxContainer Page, Action Refresh)> _groups = new();
     private readonly VBoxContainer _pages = Stack<VBoxContainer>();
@@ -15,19 +15,15 @@ internal sealed partial class ThirdPartyPanel : HBoxContainer
     {
         Name = "ThirdParty";
         SizeFlagsVertical = SizeFlags.ExpandFill;
-        AddThemeConstantOverride("separation", 0);
-        var nav = Panel("d3dcee", 16, 28);
-        nav.CustomMinimumSize = new Vector2(366, 0);
+        AddThemeConstantOverride("separation", 50);
+        var nav = Scroll();
+        nav.CustomMinimumSize = new Vector2(430, 0);
         AddChild(nav);
         var choices = Stack<VBoxContainer>(10);
         choices.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        var left = Scroll();
-        nav.AddChild(left);
-        left.AddChild(choices);
-        var content = Panel(Paper, 46, 36);
-        content.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        AddChild(content);
-        content.AddChild(_scroll);
+        nav.AddChild(choices);
+        _scroll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        AddChild(_scroll);
         _pages.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _scroll.AddChild(_pages);
 
@@ -36,7 +32,9 @@ internal sealed partial class ThirdPartyPanel : HBoxContainer
             var participants = adapter.Participants.OrderBy(m => m.Config.ModId).ToArray();
             if (participants.Length == 0) continue;
             var id = adapter.Target.ModId;
-            var tab = ActionButton($"Integration{_groups.Count}", id, () => SelectGroup(id));
+            var tab = new Button { Name = $"Integration{_groups.Count}", Text = id,
+                MouseDefaultCursorShape = CursorShape.PointingHand };
+            tab.Pressed += () => SelectGroup(id);
             tab.ToggleMode = true;
             tab.CustomMinimumSize = new Vector2(0, 64);
             tab.Alignment = HorizontalAlignment.Left;
@@ -48,12 +46,12 @@ internal sealed partial class ThirdPartyPanel : HBoxContainer
             var title = TextLine(34, Ink, id);
             title.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             page.AddChild(title);
-            var status = TextLine(22, Muted);
+            var status = TextLine(28, Muted);
             status.Name = "IntegrationStatus";
             status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             page.AddChild(status);
             page.AddChild(Rule());
-            var error = TextLine(20, "733c40",
+            var error = TextLine(26, ErrorText,
                 Zh ? "无法保存设置，已恢复原值。" : "Could not save settings. Previous values restored.");
             error.Hide();
             page.AddChild(error);
@@ -62,19 +60,19 @@ internal sealed partial class ThirdPartyPanel : HBoxContainer
             master.Toggled += enabled =>
             {
                 error.Visible = !adapter.SaveMaster(enabled);
-                master.SetPressedNoSignal(adapter.Enabled);
+                SetSwitch(master, adapter.Enabled);
             };
             var description = adapter.Note(Zh);
             if (!string.IsNullOrWhiteSpace(description))
             {
-                var note = TextLine(20, Muted, description);
+                var note = TextLine(26, Muted, description);
                 note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
                 page.AddChild(note);
             }
 
             page.AddChild(Rule());
             page.AddChild(TextLine(27, Ink, Zh ? "已接入的模组" : "Connected mods"));
-            var switches = new List<(CheckButton Button, RegisteredMod Mod)>();
+            var switches = new List<(TextureButton Button, RegisteredMod Mod)>();
             foreach (var mod in participants)
             {
                 var button = AddToggle(page, KaguyaMenu.DisplayName(mod));
@@ -83,7 +81,7 @@ internal sealed partial class ThirdPartyPanel : HBoxContainer
                 button.Toggled += enabled =>
                 {
                     error.Visible = !adapter.SaveMod(mod, enabled);
-                    button.SetPressedNoSignal(adapter.Value(mod));
+                    SetSwitch(button, adapter.Value(mod));
                 };
                 switches.Add((button, mod));
             }
@@ -93,11 +91,13 @@ internal sealed partial class ThirdPartyPanel : HBoxContainer
                 var state = adapter.Target.Status();
                 status.Text = IntegrationText(state, Zh);
                 master.Disabled = state == IntegrationStatus.Missing;
-                master.SetPressedNoSignal(!master.Disabled && adapter.Enabled);
+                master.Modulate = master.Disabled ? new Color(1, 1, 1, .4f) : Colors.White;
+                SetSwitch(master, !master.Disabled && adapter.Enabled);
                 foreach (var (button, mod) in switches)
                 {
                     button.Disabled = master.Disabled;
-                    button.SetPressedNoSignal(!button.Disabled && adapter.Value(mod));
+                    button.Modulate = master.Modulate;
+                    SetSwitch(button, !button.Disabled && adapter.Value(mod));
                 }
             }));
         }

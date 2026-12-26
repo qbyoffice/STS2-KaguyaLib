@@ -6,6 +6,8 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Version>0.1.0</Version>
         <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
+        <!-- The editor previews GDScript scenes without loading game-only base classes. -->
+        <GodotSourceGenerators Condition="'$(Configuration)' == 'Debug'">disabled</GodotSourceGenerators>
     </PropertyGroup>
     <ItemGroup>
         <!-- A single DLL for Public and Beta. Compile against the older game API. -->

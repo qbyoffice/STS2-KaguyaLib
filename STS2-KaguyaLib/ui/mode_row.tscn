@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://STS2-KaguyaLib/ui/library.tres" id="1"]
+[ext_resource type="PackedScene" path="res://STS2-KaguyaLib/ui/dropdown.tscn" id="2"]
+
+[node name="ModeRow" type="HBoxContainer"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1117.0
+offset_bottom = 71.0
+theme = ExtResource("1")
+theme_override_constants/separation = 14
+
+[node name="Caption" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "皮肤选项"
+vertical_alignment = 1
+size_flags_vertical = 0
+custom_minimum_size = Vector2(0, 71)
+
+[node name="AppearanceMode" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2

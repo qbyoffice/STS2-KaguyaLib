@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/switch_track.png" id="track"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/switch_handle.png" id="handle"]
+[ext_resource type="Script" path="res://STS2-KaguyaLib/ui/switch.gd" id="script"]
+
+[node name="Switch" type="TextureButton"]
+custom_minimum_size = Vector2(251, 55)
+offset_right = 251.0
+offset_bottom = 55.0
+size_flags_horizontal = 8
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+toggle_mode = true
+texture_normal = ExtResource("track")
+stretch_mode = 3
+script = ExtResource("script")
+
+[node name="Handle" type="TextureRect" parent="."]
+offset_right = 122.0
+offset_bottom = 55.0
+mouse_filter = 2
+texture = ExtResource("handle")

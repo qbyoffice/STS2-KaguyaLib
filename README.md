@@ -2,6 +2,14 @@
 
 在子模组的 Godot 工程中创建 `res://kaguya.data/kaguya-config.json`，随该模组的 PCK 一起导出。配置使用 UTF-8，纯 PCK 模组也适用。无需在 Lib 增加模组名称，也无需为此添加 DLL 依赖。游戏启动后，只有成功加载且声明有效的模组才会出现在 KaguyaLib 菜单。
 
+## 在 Godot 里编辑菜单
+
+用 Godot 4.5.1 Mono 打开本工程，双击 [kaguyalibray.tscn](STS2-KaguyaLib/ui/kaguyalibray.tscn) 进入 2D 编辑器。画布按 2560 × 1440 设计。主场景里的 `%` 标记节点供菜单代码查找，改名时也要同步修改引用。图标、总览卡片、下拉框和开关可分别打开同目录下的子场景调整。
+
+选中 `Canvas/Body/Cover`，留空时会从同级 Godot 工程的 `kaguya.data/kaguya-config.json` 读取 `modId`，预览 `<项目目录>/<modId>/mod_image.png`，也支持项目根目录的同名图片。可用 `Preview Mod Id` 指定模组，或通过 `Preview Project` 选择其他工程根目录，点击「刷新项目封面」重新加载。封面仅用于绘制预览，发布前将本机路径留空。
+
+按 F6 可以切换项目并预览 JSON 声明的选项。预览不修改游戏存档，右侧外部链接只在游戏内生效。编辑器 Debug 构建关闭游戏脚本生成器，游戏安装使用 ExportRelease DLL 和同一版本的 PCK。游戏内仅由已经加载的模组提供数据。
+
 ## 构建版本
 
 Public 0.111.1 和 Beta 0.115.0 共用同一份 DLL、PCK 和清单。切换游戏分支时无需更换 KaguyaLib，两个分支读取同一份本地配置。第三方模组的最低游戏版本以各自清单为准。
