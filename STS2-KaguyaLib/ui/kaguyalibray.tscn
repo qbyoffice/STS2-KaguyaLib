@@ -1,6 +1,6 @@
-[gd_scene load_steps=23 format=3 uid="uid://dxda2ml14ieq1"]
+[gd_scene load_steps=29 format=3 uid="uid://dxda2ml14ieq1"]
 
-[ext_resource type="Theme" path="res://STS2-KaguyaLib/ui/library.tres" id="1"]
+[ext_resource type="Theme" uid="uid://dx3bbdv6alx1s" path="res://STS2-KaguyaLib/ui/library.tres" id="1"]
 [ext_resource type="Script" uid="uid://b5m7hvmi7h1bt" path="res://STS2-KaguyaLib/ui/library.gd" id="2"]
 [ext_resource type="Shader" uid="uid://db11gwpduproc" path="res://STS2-KaguyaLib/ui/ink.gdshader" id="3"]
 [ext_resource type="Texture2D" uid="uid://w5nqbetaghum" path="res://STS2-KaguyaLib/ui/art/outer.png" id="4"]
@@ -17,13 +17,129 @@
 [ext_resource type="Texture2D" uid="uid://dtx14atjx521g" path="res://STS2-KaguyaLib/ui/art/expand_glow.png" id="15"]
 [ext_resource type="Texture2D" uid="uid://12d8at6xvpsk" path="res://STS2-KaguyaLib/ui/art/expand.png" id="16"]
 [ext_resource type="Texture2D" uid="uid://bv2xv7yyr3nfg" path="res://STS2-KaguyaLib/ui/art/info.png" id="17"]
-[ext_resource type="Script" path="res://STS2-KaguyaLib/ui/cover.gd" id="18"]
+[ext_resource type="Script" uid="uid://bjsr4ai0rqsgb" path="res://STS2-KaguyaLib/ui/cover.gd" id="18"]
 [ext_resource type="Texture2D" uid="uid://bw1mpf8n71wqq" path="res://STS2-KaguyaLib/ui/art/action.png" id="19"]
 [ext_resource type="Texture2D" uid="uid://7apd11qcgj8i" path="res://STS2-KaguyaLib/ui/art/workshop.png" id="20"]
 [ext_resource type="Texture2D" uid="uid://crrtu2vuc53oo" path="res://STS2-KaguyaLib/ui/art/folder.png" id="21"]
+[ext_resource type="PackedScene" path="res://STS2-KaguyaLib/ui/mod_card.tscn" id="card"]
+[ext_resource type="PackedScene" path="res://STS2-KaguyaLib/ui/overview_tools.tscn" id="tools"]
+
+[sub_resource type="Animation" id="default"]
+resource_name = "RESET"
+length = 0.001
+step = 0.01
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Canvas/Body/DetailClip:offset_left")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [198.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Canvas/Body/DrawerClip:offset_right")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [198.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Canvas/Body/ExpandMods:position:x")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [353.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Canvas/Body/ExpandMods/HandleArt:scale:x")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+
+[sub_resource type="Animation" id="slide"]
+resource_name = "expand"
+length = 0.42
+step = 0.01
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Canvas/Body/DetailClip:offset_left")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.07, 0.42),
+"transitions": PackedFloat32Array(0.85, -1.65, 1),
+"update": 0,
+"values": [198.0, 389.5, 1754.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Canvas/Body/DrawerClip:offset_right")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.07, 0.42),
+"transitions": PackedFloat32Array(0.85, -1.65, 1),
+"update": 0,
+"values": [198.0, 389.5, 1754.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Canvas/Body/ExpandMods:position:x")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.07, 0.42),
+"transitions": PackedFloat32Array(1, -1.65, 1),
+"update": 0,
+"values": [353.0, 353.0, 1717.5]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Canvas/Body/ExpandMods/HandleArt:scale:x")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.27, 0.36, 0.42),
+"transitions": PackedFloat32Array(1, -2, 1, 1),
+"update": 0,
+"values": [1.0, 1.0, -1.0, -1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="drawer"]
+_data = {
+&"RESET": SubResource("default"),
+&"expand": SubResource("slide")
+}
 
 [sub_resource type="ShaderMaterial" id="ink"]
 shader = ExtResource("3")
+
+[sub_resource type="StyleBoxEmpty" id="invisible"]
 
 [node name="KaguyaLibrary" type="Control"]
 layout_mode = 3
@@ -34,6 +150,12 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1")
 script = ExtResource("2")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+unique_name_in_owner = true
+libraries = {
+&"": SubResource("drawer")
+}
 
 [node name="Canvas" type="Control" parent="."]
 unique_name_in_owner = true
@@ -144,7 +266,27 @@ offset_right = 2560.0
 offset_bottom = 1440.0
 mouse_filter = 2
 
-[node name="Rail" type="TextureRect" parent="Canvas/Body"]
+[node name="DetailClip" type="Control" parent="Canvas/Body"]
+unique_name_in_owner = true
+clip_contents = true
+anchors_preset = 0
+offset_left = 198.0
+offset_top = 128.0
+offset_right = 1754.0
+offset_bottom = 1290.0
+mouse_filter = 2
+
+[node name="Plane" type="Control" parent="Canvas/Body/DetailClip"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -1754.0
+offset_top = -128.0
+offset_bottom = 1312.0
+mouse_filter = 2
+
+[node name="Rail" type="TextureRect" parent="Canvas/Body/DetailClip/Plane"]
 layout_mode = 0
 offset_left = 213.0
 offset_top = 134.0
@@ -154,7 +296,7 @@ mouse_filter = 2
 texture = ExtResource("5")
 expand_mode = 1
 
-[node name="RailScroll" type="ScrollContainer" parent="Canvas/Body"]
+[node name="RailScroll" type="ScrollContainer" parent="Canvas/Body/DetailClip/Plane"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 220.0
@@ -165,17 +307,17 @@ follow_focus = true
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 3
 
-[node name="Icons" type="VBoxContainer" parent="Canvas/Body/RailScroll"]
+[node name="Icons" type="VBoxContainer" parent="Canvas/Body/DetailClip/Plane/RailScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="PreviewIcon" parent="Canvas/Body/RailScroll/Icons" instance=ExtResource("6")]
+[node name="PreviewIcon" parent="Canvas/Body/DetailClip/Plane/RailScroll/Icons" instance=ExtResource("6")]
 unique_name_in_owner = true
 layout_mode = 2
 button_pressed = true
 
-[node name="SettingsFrame" type="TextureRect" parent="Canvas/Body"]
+[node name="SettingsFrame" type="TextureRect" parent="Canvas/Body/DetailClip/Plane"]
 layout_mode = 0
 offset_left = 406.0
 offset_top = 133.0
@@ -185,7 +327,7 @@ mouse_filter = 2
 texture = ExtResource("7")
 expand_mode = 1
 
-[node name="Content" type="Control" parent="Canvas/Body"]
+[node name="Content" type="Control" parent="Canvas/Body/DetailClip/Plane"]
 unique_name_in_owner = true
 anchors_preset = 0
 offset_left = 406.0
@@ -193,7 +335,7 @@ offset_top = 133.0
 offset_right = 1754.0
 offset_bottom = 1283.0
 
-[node name="Watermark" type="TextureRect" parent="Canvas/Body/Content"]
+[node name="Watermark" type="TextureRect" parent="Canvas/Body/DetailClip/Plane/Content"]
 unique_name_in_owner = true
 visible = false
 modulate = Color(1, 1, 1, 0.14)
@@ -207,7 +349,7 @@ texture = ExtResource("8")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Settings" type="ScrollContainer" parent="Canvas/Body/Content"]
+[node name="Settings" type="ScrollContainer" parent="Canvas/Body/DetailClip/Plane/Content"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 64.0
@@ -218,22 +360,22 @@ follow_focus = true
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 3
 
-[node name="Options" type="VBoxContainer" parent="Canvas/Body/Content/Settings"]
+[node name="Options" type="VBoxContainer" parent="Canvas/Body/DetailClip/Plane/Content/Settings"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
 
-[node name="Examples" type="VBoxContainer" parent="Canvas/Body/Content/Settings/Options"]
+[node name="Examples" type="VBoxContainer" parent="Canvas/Body/DetailClip/Plane/Content/Settings/Options"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 42
 
-[node name="Mode" parent="Canvas/Body/Content/Settings/Options/Examples" instance=ExtResource("9")]
+[node name="Mode" parent="Canvas/Body/DetailClip/Plane/Content/Settings/Options/Examples" instance=ExtResource("9")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Divider" type="TextureRect" parent="Canvas/Body/Content/Settings/Options/Examples"]
+[node name="Divider" type="TextureRect" parent="Canvas/Body/DetailClip/Plane/Content/Settings/Options/Examples"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 55)
 layout_mode = 2
@@ -241,30 +383,11 @@ mouse_filter = 2
 texture = ExtResource("10")
 expand_mode = 1
 
-[node name="Holiday" parent="Canvas/Body/Content/Settings/Options/Examples" instance=ExtResource("11")]
+[node name="Holiday" parent="Canvas/Body/DetailClip/Plane/Content/Settings/Options/Examples" instance=ExtResource("11")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Overview" type="ScrollContainer" parent="Canvas/Body"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 0
-offset_left = 453.0
-offset_top = 191.0
-offset_right = 1663.0
-offset_bottom = 1235.0
-follow_focus = true
-horizontal_scroll_mode = 0
-vertical_scroll_mode = 3
-
-[node name="Grid" type="GridContainer" parent="Canvas/Body/Overview"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 17
-columns = 4
-
-[node name="SettingsBar" type="Control" parent="Canvas/Body" node_paths=PackedStringArray("target")]
+[node name="SettingsBar" type="Control" parent="Canvas/Body/DetailClip/Plane" node_paths=PackedStringArray("target")]
 unique_name_in_owner = true
 anchors_preset = 0
 offset_left = 1688.0
@@ -274,7 +397,7 @@ offset_bottom = 1283.0
 script = ExtResource("12")
 target = NodePath("../Content/Settings")
 
-[node name="Track" type="TextureRect" parent="Canvas/Body/SettingsBar"]
+[node name="Track" type="TextureRect" parent="Canvas/Body/DetailClip/Plane/SettingsBar"]
 layout_mode = 0
 offset_left = 11.0
 offset_top = 24.0
@@ -284,7 +407,7 @@ mouse_filter = 2
 texture = ExtResource("13")
 expand_mode = 1
 
-[node name="Thumb" type="TextureRect" parent="Canvas/Body/SettingsBar"]
+[node name="Thumb" type="TextureRect" parent="Canvas/Body/DetailClip/Plane/SettingsBar"]
 layout_mode = 0
 offset_right = 38.0
 offset_bottom = 65.0
@@ -292,9 +415,60 @@ mouse_filter = 2
 texture = ExtResource("14")
 expand_mode = 1
 
-[node name="GridBar" type="Control" parent="Canvas/Body" node_paths=PackedStringArray("target")]
+[node name="DrawerClip" type="Control" parent="Canvas/Body"]
+unique_name_in_owner = true
+clip_contents = true
+anchors_preset = 0
+offset_right = 198.0
+offset_bottom = 1290.0
+mouse_filter = 2
+
+[node name="OverviewFrame" type="TextureRect" parent="Canvas/Body/DrawerClip"]
+layout_mode = 0
+offset_left = 406.0
+offset_top = 133.0
+offset_right = 1754.0
+offset_bottom = 1283.0
+mouse_filter = 2
+texture = ExtResource("7")
+expand_mode = 1
+
+[node name="Overview" type="ScrollContainer" parent="Canvas/Body/DrawerClip"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 445.0
+offset_top = 177.0
+offset_right = 1660.0
+offset_bottom = 1254.0
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Groups" type="VBoxContainer" parent="Canvas/Body/DrawerClip/Overview"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="Grid" type="GridContainer" parent="Canvas/Body/DrawerClip/Overview/Groups"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 14
+columns = 4
+
+[node name="PreviewCard" parent="Canvas/Body/DrawerClip/Overview/Groups/Grid" instance=ExtResource("card")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EmptyResults" type="Label" parent="Canvas/Body/DrawerClip/Overview/Groups"]
 unique_name_in_owner = true
 visible = false
+layout_mode = 2
+text = "没有符合条件的模组"
+
+[node name="GridBar" type="Control" parent="Canvas/Body/DrawerClip" node_paths=PackedStringArray("target")]
+unique_name_in_owner = true
 anchors_preset = 0
 offset_left = 1688.0
 offset_top = 157.0
@@ -303,7 +477,7 @@ offset_bottom = 1283.0
 script = ExtResource("12")
 target = NodePath("../Overview")
 
-[node name="Track" type="TextureRect" parent="Canvas/Body/GridBar"]
+[node name="Track" type="TextureRect" parent="Canvas/Body/DrawerClip/GridBar"]
 layout_mode = 0
 offset_left = 11.0
 offset_top = 24.0
@@ -313,13 +487,21 @@ mouse_filter = 2
 texture = ExtResource("13")
 expand_mode = 1
 
-[node name="Thumb" type="TextureRect" parent="Canvas/Body/GridBar"]
+[node name="Thumb" type="TextureRect" parent="Canvas/Body/DrawerClip/GridBar"]
 layout_mode = 0
 offset_right = 38.0
 offset_bottom = 65.0
 mouse_filter = 2
 texture = ExtResource("14")
 expand_mode = 1
+
+[node name="OverviewTools" parent="Canvas/Body/DrawerClip" instance=ExtResource("tools")]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 200.0
+offset_top = 158.0
+offset_right = 396.0
+offset_bottom = 1230.0
 
 [node name="ExpandMods" type="Button" parent="Canvas/Body"]
 unique_name_in_owner = true
@@ -329,6 +511,11 @@ offset_top = 569.0
 offset_right = 426.0
 offset_bottom = 846.0
 mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("invisible")
+theme_override_styles/pressed = SubResource("invisible")
+theme_override_styles/hover = SubResource("invisible")
+theme_override_styles/hover_pressed = SubResource("invisible")
+theme_override_styles/focus = SubResource("invisible")
 toggle_mode = true
 flat = true
 
