@@ -1,0 +1,336 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/overview/pair.png" id="pair"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/overview/choice.png" id="choice"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/overview/grid.png" id="grid"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/overview/list.png" id="list"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/overview/ascending.png" id="ascending"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/overview/descending.png" id="descending"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/overview/sort.png" id="sort"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/overview/group.png" id="group"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/overview/filter.png" id="filter"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/overview/select.png" id="select"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/overview/none.png" id="none"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/overview/alphabet.png" id="alphabet"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/overview/all.png" id="all"]
+[ext_resource type="Texture2D" path="res://STS2-KaguyaLib/ui/art/tab.png" id="tab"]
+[ext_resource type="Script" path="res://STS2-KaguyaLib/ui/overview_tools.gd" id="script"]
+
+[node name="OverviewTools" type="Control"]
+offset_right = 196.0
+offset_bottom = 1072.0
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="View" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 196.0
+offset_bottom = 99.0
+mouse_filter = 2
+
+[node name="Border" type="TextureRect" parent="View"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 196.0
+offset_bottom = 99.0
+mouse_filter = 2
+texture = ExtResource("pair")
+expand_mode = 1
+
+[node name="List" type="TextureButton" parent="View"]
+layout_mode = 0
+offset_left = 29.0
+offset_top = 18.0
+offset_right = 95.0
+offset_bottom = 84.0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("list")
+
+[node name="Grid" type="TextureButton" parent="View"]
+layout_mode = 0
+offset_left = 106.0
+offset_top = 18.0
+offset_right = 172.0
+offset_bottom = 84.0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("grid")
+
+[node name="Cursor" type="TextureRect" parent="View"]
+layout_mode = 0
+offset_left = 98.0
+offset_top = 3.0
+offset_right = 179.0
+offset_bottom = 94.0
+mouse_filter = 2
+texture = ExtResource("choice")
+expand_mode = 1
+
+[node name="Sort" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 110.0
+offset_right = 196.0
+offset_bottom = 209.0
+mouse_filter = 2
+
+[node name="Border" type="TextureRect" parent="Sort"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 196.0
+offset_bottom = 99.0
+mouse_filter = 2
+texture = ExtResource("pair")
+expand_mode = 1
+
+[node name="Pick" type="Button" parent="Sort"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = 188.0
+offset_bottom = 92.0
+mouse_default_cursor_shape = 2
+flat = true
+
+[node name="Key" type="TextureRect" parent="Sort/Pick"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 12.0
+offset_right = 86.0
+offset_bottom = 78.0
+mouse_filter = 2
+texture = ExtResource("sort")
+expand_mode = 1
+
+[node name="Value" type="TextureRect" parent="Sort/Pick"]
+layout_mode = 0
+offset_left = 86.0
+offset_top = 12.0
+offset_right = 152.0
+offset_bottom = 78.0
+mouse_filter = 2
+texture = ExtResource("alphabet")
+expand_mode = 1
+
+[node name="Edge" type="TextureRect" parent="Sort/Pick"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 4.0
+offset_right = 163.0
+offset_bottom = 83.0
+mouse_filter = 2
+texture = ExtResource("select")
+expand_mode = 1
+
+[node name="Order" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 220.0
+offset_right = 196.0
+offset_bottom = 319.0
+mouse_filter = 2
+
+[node name="Border" type="TextureRect" parent="Order"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 196.0
+offset_bottom = 99.0
+mouse_filter = 2
+texture = ExtResource("pair")
+expand_mode = 1
+
+[node name="Ascending" type="TextureButton" parent="Order"]
+layout_mode = 0
+offset_left = 29.0
+offset_top = 18.0
+offset_right = 95.0
+offset_bottom = 84.0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("ascending")
+
+[node name="Descending" type="TextureButton" parent="Order"]
+layout_mode = 0
+offset_left = 106.0
+offset_top = 18.0
+offset_right = 172.0
+offset_bottom = 84.0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("descending")
+
+[node name="Cursor" type="TextureRect" parent="Order"]
+layout_mode = 0
+offset_left = 21.0
+offset_top = 3.0
+offset_right = 102.0
+offset_bottom = 94.0
+mouse_filter = 2
+texture = ExtResource("choice")
+expand_mode = 1
+
+[node name="Group" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 330.0
+offset_right = 196.0
+offset_bottom = 429.0
+mouse_filter = 2
+
+[node name="Border" type="TextureRect" parent="Group"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 196.0
+offset_bottom = 99.0
+mouse_filter = 2
+texture = ExtResource("pair")
+expand_mode = 1
+
+[node name="Pick" type="Button" parent="Group"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = 188.0
+offset_bottom = 92.0
+mouse_default_cursor_shape = 2
+flat = true
+
+[node name="Key" type="TextureRect" parent="Group/Pick"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 12.0
+offset_right = 86.0
+offset_bottom = 78.0
+mouse_filter = 2
+texture = ExtResource("group")
+expand_mode = 1
+
+[node name="Value" type="TextureRect" parent="Group/Pick"]
+layout_mode = 0
+offset_left = 86.0
+offset_top = 12.0
+offset_right = 152.0
+offset_bottom = 78.0
+mouse_filter = 2
+texture = ExtResource("none")
+expand_mode = 1
+
+[node name="Edge" type="TextureRect" parent="Group/Pick"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 4.0
+offset_right = 163.0
+offset_bottom = 83.0
+mouse_filter = 2
+texture = ExtResource("select")
+expand_mode = 1
+
+[node name="Filter" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 440.0
+offset_right = 196.0
+offset_bottom = 539.0
+mouse_filter = 2
+
+[node name="Border" type="TextureRect" parent="Filter"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 196.0
+offset_bottom = 99.0
+mouse_filter = 2
+texture = ExtResource("pair")
+expand_mode = 1
+
+[node name="Pick" type="Button" parent="Filter"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 6.0
+offset_right = 188.0
+offset_bottom = 92.0
+mouse_default_cursor_shape = 2
+flat = true
+
+[node name="Key" type="TextureRect" parent="Filter/Pick"]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 12.0
+offset_right = 86.0
+offset_bottom = 78.0
+mouse_filter = 2
+texture = ExtResource("filter")
+expand_mode = 1
+
+[node name="Value" type="TextureRect" parent="Filter/Pick"]
+layout_mode = 0
+offset_left = 86.0
+offset_top = 12.0
+offset_right = 152.0
+offset_bottom = 78.0
+mouse_filter = 2
+texture = ExtResource("all")
+expand_mode = 1
+
+[node name="Edge" type="TextureRect" parent="Filter/Pick"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 4.0
+offset_right = 163.0
+offset_bottom = 83.0
+mouse_filter = 2
+texture = ExtResource("select")
+expand_mode = 1
+
+[node name="Save" type="Button" parent="."]
+layout_mode = 0
+offset_left = 27.0
+offset_top = 894.0
+offset_right = 183.0
+offset_bottom = 963.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 31
+text = "保存"
+
+[node name="Outline" type="TextureRect" parent="Save"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 156.0
+offset_bottom = 69.0
+mouse_filter = 2
+texture = ExtResource("tab")
+expand_mode = 1
+
+[node name="Reset" type="Button" parent="."]
+layout_mode = 0
+offset_left = 27.0
+offset_top = 993.0
+offset_right = 183.0
+offset_bottom = 1062.0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 31
+text = "重置"
+
+[node name="Outline" type="TextureRect" parent="Reset"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 156.0
+offset_bottom = 69.0
+mouse_filter = 2
+texture = ExtResource("tab")
+expand_mode = 1
+visible = false
+
+[node name="Picker" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 199.0
+offset_top = 110.0
+offset_right = 199.0
+offset_bottom = 110.0
+visible = false
+theme_override_constants/separation = 8

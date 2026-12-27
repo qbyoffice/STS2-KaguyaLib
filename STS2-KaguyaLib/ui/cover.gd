@@ -24,11 +24,13 @@ func _update_preview() -> void:
 		return
 	var projects := discover()
 	_preview = load_cover(projects[0]) if not projects.is_empty() else null
-	var icon := get_node_or_null("%PreviewIcon/Icon") as TextureRect
-	if icon and not icon.draw.is_connected(_draw_preview_icon):
-		icon.draw.connect(_draw_preview_icon)
-	if icon:
-		icon.queue_redraw()
+	for path in ["%PreviewIcon/Icon", "%PreviewCard/Icon"]:
+		var icon := get_node_or_null(path) as TextureRect
+		if icon:
+			var draw_icon := _draw_preview_icon.bind(icon)
+			if not icon.draw.is_connected(draw_icon):
+				icon.draw.connect(draw_icon)
+			icon.queue_redraw()
 	queue_redraw()
 	update_configuration_warnings()
 
@@ -38,8 +40,7 @@ func _get_configuration_warnings() -> PackedStringArray:
 	return []
 
 # Draw transient editor data without serializing external files into the scene.
-func _draw_preview_icon() -> void:
-	var icon := get_node_or_null("%PreviewIcon/Icon") as TextureRect
+func _draw_preview_icon(icon: TextureRect) -> void:
 	if icon and _preview:
 		_draw_image(icon)
 

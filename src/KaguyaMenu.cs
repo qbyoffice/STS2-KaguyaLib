@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Godot;
 using KaguyaLib.ThirdParty;
 using MegaCrit.Sts2.Core.Nodes.CommonUi;
@@ -29,6 +30,26 @@ internal sealed partial class KaguyaMenu : NSubmenu
         _view.SetMeta("live", true);
         foreach (var name in new[] { "PreviewIcon", "Examples", "PreviewHeading", "PreviewSwitch" })
             Ui<Node>(name).Free();
+        var storage = new ConfigStorage(ModEntry.Id);
+        const string preferences = "overview.json";
+        if (storage.ReadText(preferences) is { } json)
+        {
+            try
+            {
+                var values = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
+                if (values != null)
+                    _view.SetMeta("overview_preferences", new Godot.Collections.Dictionary<string, string>(values));
+            }
+            catch (JsonException ex)
+            {
+                GD.PushWarning($"[KaguyaLib] {preferences}: {ex.Message}");
+            }
+        }
+        _view.Connect("save_overview", Callable.From<string>(data =>
+        {
+            var ok = storage.WriteText(preferences, data);
+            _message.Text = ok ? Zh ? "总览偏好已保存" : "View saved" : Zh ? "无法保存" : "Could not save";
+        }));
         AddChild(_view);
         Ui<Label>("Version").Text = $"v{ModEntry.Version}";
         Bind("ModTab", Zh ? "模组设置" : "Mod settings", () => ShowThirdParty(false));
@@ -47,8 +68,7 @@ internal sealed partial class KaguyaMenu : NSubmenu
         Ui<Control>("ThirdContent").AddChild(_thirdParty);
         _thirdParty.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-        foreach (var mod in KaguyaConfig.Mods.OrderByDescending(m => m.Config.Portraits != null)
-                     .ThenBy(m => m.Config.ModId))
+        foreach (var mod in KaguyaConfig.Mods.OrderBy(m => m.Config.ModId))
         {
             var icon = AddItem(mod, false);
             var card = AddItem(mod, true);
@@ -57,6 +77,7 @@ internal sealed partial class KaguyaMenu : NSubmenu
             Ui<VBoxContainer>("Options").AddChild(page);
             _pages.Add((mod, icon, card, page));
         }
+        _view.Call("setup_overview");
         expand.Disabled = _pages.Count == 0;
         _back = ResourceLoader.Load<PackedScene>("res://scenes/ui/back_button.tscn").Instantiate<NBackButton>();
         _back.Name = "BackButton";
@@ -77,7 +98,18 @@ internal sealed partial class KaguyaMenu : NSubmenu
         item.Name = $"Mod{_pages.Count}";
         item.TooltipText = DisplayName(mod);
         item.GetNode<TextureRect>("Icon").Texture = CoverFor(mod) ?? Ui<TextureRect>("Watermark").Texture;
-        if (card) item.GetNode<Label>("Title").Text = DisplayName(mod);
+        if (card)
+        {
+            item.GetNode<Label>("Title").Text = DisplayName(mod);
+            item.SetMeta("author", string.IsNullOrWhiteSpace(mod.Mod.manifest?.author) ? "—" : mod.Mod.manifest.author);
+            if (Directory.Exists(mod.Mod.path))
+            {
+                item.SetMeta("added", Directory.GetCreationTimeUtc(mod.Mod.path).Ticks);
+                var pack = Path.Combine(mod.Mod.path, mod.Config.ModId + ".pck");
+                item.SetMeta("updated", File.Exists(pack) ? File.GetLastWriteTimeUtc(pack).Ticks
+                    : Directory.GetLastWriteTimeUtc(mod.Mod.path).Ticks);
+            }
+        }
         item.Pressed += () =>
         {
             Ui<Button>("ExpandMods").ButtonPressed = false;
@@ -306,7 +338,8 @@ internal sealed partial class KaguyaMenu : NSubmenu
     public override void OnSubmenuOpened()
     {
         ShowThirdParty(false);
-        Ui<Button>("ExpandMods").ButtonPressed = false;
+        _view.Call("reset_drawer");
+        Ui<Button>("ExpandMods").TooltipText = Zh ? "展开模组总览" : "Show all mods";
         Ui<ScrollContainer>("RailScroll").ScrollVertical = 0;
         Ui<ScrollContainer>("Overview").ScrollVertical = 0;
         SelectMod(null);

@@ -1,5 +1,7 @@
 extends Control
 
+signal save_overview(json: String)
+
 # Coordinates in the original 2560 × 1440 drawing.
 @onready var canvas: Control = $Canvas
 @onready var title_origin: Vector2 = %ModTitle.position
@@ -15,25 +17,58 @@ func layout_details(has_cover: bool) -> void:
 func _ready() -> void:
 	resized.connect(_fit)
 	_fit()
+	%PreviewCard.free()
+	%AnimationPlayer.animation_finished.connect(_slide_finished)
 	%ExpandMods.toggled.connect(_show_grid)
+	reset_drawer()
 	%ExpandMods.mouse_entered.connect(%Glow.show)
 	%ExpandMods.mouse_exited.connect(%Glow.hide)
 	%ExpandMods.focus_entered.connect(%Glow.show)
 	%ExpandMods.focus_exited.connect(%Glow.hide)
 	if not has_meta("live"):
 		_preview()
+		setup_overview()
 
 func _fit() -> void:
 	var factor := minf(size.x / canvas.size.x, size.y / canvas.size.y)
 	canvas.scale = Vector2.ONE * factor
 	canvas.position = (size - canvas.size * factor) * 0.5
 
+func setup_overview() -> void:
+	%OverviewTools.setup(self)
+
+func reset_drawer() -> void:
+	%ExpandMods.set_pressed_no_signal(false)
+	%AnimationPlayer.speed_scale = 1.0
+	%AnimationPlayer.stop()
+	%AnimationPlayer.play("RESET")
+	%AnimationPlayer.advance(0)
+	%AnimationPlayer.pause()
+	_slide_finished("RESET")
+
 func _show_grid(open: bool) -> void:
-	%Overview.visible = open
-	%GridBar.visible = open
-	%SettingsBar.visible = not open
-	%Content.visible = not open
-	%HandleArt.scale.x = -1.0 if open else 1.0
+	if not is_visible_in_tree() and not open:
+		reset_drawer()
+		return
+	%OverviewTools.get_node("Picker").hide()
+	%DrawerClip.show()
+	%DetailClip.show()
+	%DrawerClip.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	%DetailClip.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+	%DrawerClip.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	%DetailClip.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	var player: AnimationPlayer = %AnimationPlayer
+	player.speed_scale = 1.0 if open else -1.0
+	if not player.is_playing():
+		player.play("expand", -1, 1.0, not open)
+
+func _slide_finished(_animation: StringName) -> void:
+	var open: bool = %ExpandMods.button_pressed
+	%DetailClip.visible = not open
+	%DrawerClip.visible = open
+	for panel in [%DetailClip, %DrawerClip]:
+		panel.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED
+		panel.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 
 # F6 preview only. In game the mod list comes from KaguyaConfig.
 var _projects: Array[Dictionary]
@@ -57,6 +92,13 @@ func _preview() -> void:
 			item.tooltip_text = title
 			if grid:
 				item.get_node("Title").text = title
+				item.set_meta("author", project.manifest.get("author", "—"))
+				var modified := FileAccess.get_modified_time(project.file) if FileAccess.file_exists(project.file) else 0
+				item.set_meta("added", FileAccess.get_modified_time(project.file.get_base_dir().get_base_dir().path_join("project.godot")))
+				item.set_meta("updated", modified)
+				project["card"] = item
+			else:
+				project["icon"] = item
 			item.pressed.connect(_preview_select.bind(i, grid))
 			var host: Container = %Grid if grid else %Icons
 			host.add_child(item)
@@ -67,8 +109,8 @@ func _preview_select(index: int, grid: bool) -> void:
 	_selected = -1 if not grid and index == _selected else index
 	%ExpandMods.button_pressed = false
 	for i in _projects.size():
-		%Icons.get_child(i).button_pressed = i == _selected
-		%Grid.get_child(i).button_pressed = i == _selected
+		_projects[i].icon.button_pressed = i == _selected
+		_projects[i].card.button_pressed = i == _selected
 	var active := _selected >= 0
 	var project: Dictionary = _projects[_selected] if active else {}
 	var config: Dictionary = project.get("config", {})
@@ -85,7 +127,7 @@ func _preview_select(index: int, grid: bool) -> void:
 	%Settings.scroll_vertical = 0
 	%Details.scroll_vertical = 0
 	if active and grid:
-		%RailScroll.ensure_control_visible.call_deferred(%Icons.get_child(_selected))
+		%RailScroll.ensure_control_visible.call_deferred(_projects[_selected].icon)
 
 func _preview_tab(third: bool) -> void:
 	%ModTab.set_pressed_no_signal(not third)
